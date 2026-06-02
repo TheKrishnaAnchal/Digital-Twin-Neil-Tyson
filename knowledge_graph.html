@@ -1,0 +1,230 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+                <link href="lib/tom-select/tom-select.css" rel="stylesheet">
+                <script src="lib/tom-select/tom-select.complete.min.js"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 600px;
+                 background-color: #0e1117;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+                <div id="select-menu" class="card-header">
+                    <div class="row no-gutters">
+                        <div class="col-10 pb-2">
+                            <select
+                            class="form-select"
+                            aria-label="Default select example"
+                            onchange="selectNode([value]);"
+                            id="select-node"
+                            placeholder="Select node..."
+                            >
+                                <option selected>Select a Node by ID</option>
+                                
+                                    <option value="Tyson">Tyson</option>
+                                
+                                    <option value="Astrophysics">Astrophysics</option>
+                                
+                                    <option value="Cosmology">Cosmology</option>
+                                
+                                    <option value="Science Communication">Science Communication</option>
+                                
+                                    <option value="Planetary Science">Planetary Science</option>
+                                
+                                    <option value="Black Holes">Black Holes</option>
+                                
+                                    <option value="Spaghettification">Spaghettification</option>
+                                
+                                    <option value="Stellar Evolution">Stellar Evolution</option>
+                                
+                                    <option value="Dark Matter">Dark Matter</option>
+                                
+                                    <option value="Big Bang Theory">Big Bang Theory</option>
+                                
+                                    <option value="Cosmic Microwave Background">Cosmic Microwave Background</option>
+                                
+                                    <option value="Dark Energy">Dark Energy</option>
+                                
+                                    <option value="Universe Expansion">Universe Expansion</option>
+                                
+                                    <option value="StarTalk">StarTalk</option>
+                                
+                                    <option value="Cosmos TV Series">Cosmos TV Series</option>
+                                
+                                    <option value="Hayden Planetarium">Hayden Planetarium</option>
+                                
+                                    <option value="Scientific Literacy">Scientific Literacy</option>
+                                
+                                    <option value="Pluto Demotion">Pluto Demotion</option>
+                                
+                                    <option value="Late Heavy Bombardment">Late Heavy Bombardment</option>
+                                
+                                    <option value="Exoplanets">Exoplanets</option>
+                                
+                                    <option value="Orbital Mechanics">Orbital Mechanics</option>
+                                
+                            </select>
+                        </div>
+                        <div class="col-2 pb-2">
+                            <button type="button" class="btn btn-primary btn-block" onclick="neighbourhoodHighlight({nodes: []});">Reset Selection</button>
+                        </div>
+                    </div>
+                </div>
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+                  new TomSelect("#select-node",{
+                      create: false,
+                      sortField: {
+                          field: "text",
+                          direction: "asc"
+                      }
+                  });
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#ff4b4b", "font": {"color": "white"}, "id": "Tyson", "label": "Neil deGrasse Tyson", "shape": "dot", "size": 30}, {"color": "#ffaa00", "font": {"color": "white"}, "id": "Astrophysics", "label": "Astrophysics", "shape": "dot", "size": 20}, {"color": "#ffaa00", "font": {"color": "white"}, "id": "Cosmology", "label": "Cosmology", "shape": "dot", "size": 20}, {"color": "#ffaa00", "font": {"color": "white"}, "id": "Science Communication", "label": "Science Communication", "shape": "dot", "size": 20}, {"color": "#ffaa00", "font": {"color": "white"}, "id": "Planetary Science", "label": "Planetary Science", "shape": "dot", "size": 20}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Black Holes", "label": "Black Holes", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Spaghettification", "label": "Spaghettification", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Stellar Evolution", "label": "Stellar Evolution", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Dark Matter", "label": "Dark Matter", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Big Bang Theory", "label": "Big Bang Theory", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Cosmic Microwave Background", "label": "Cosmic Microwave Background", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Dark Energy", "label": "Dark Energy", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Universe Expansion", "label": "Universe Expansion", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "StarTalk", "label": "StarTalk", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Cosmos TV Series", "label": "Cosmos TV Series", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Hayden Planetarium", "label": "Hayden Planetarium", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Scientific Literacy", "label": "Scientific Literacy", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Pluto Demotion", "label": "Pluto Demotion", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Late Heavy Bombardment", "label": "Late Heavy Bombardment", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Exoplanets", "label": "Exoplanets", "shape": "dot", "size": 15}, {"color": "#00f2fe", "font": {"color": "white"}, "id": "Orbital Mechanics", "label": "Orbital Mechanics", "shape": "dot", "size": 15}]);
+                  edges = new vis.DataSet([{"color": "#ffffff", "from": "Tyson", "to": "Astrophysics"}, {"color": "#ffffff", "from": "Tyson", "to": "Cosmology"}, {"color": "#ffffff", "from": "Tyson", "to": "Science Communication"}, {"color": "#ffffff", "from": "Tyson", "to": "Planetary Science"}, {"color": "#666666", "from": "Astrophysics", "to": "Black Holes"}, {"color": "#666666", "from": "Astrophysics", "to": "Spaghettification"}, {"color": "#666666", "from": "Astrophysics", "to": "Stellar Evolution"}, {"color": "#666666", "from": "Astrophysics", "to": "Dark Matter"}, {"color": "#666666", "from": "Cosmology", "to": "Big Bang Theory"}, {"color": "#666666", "from": "Cosmology", "to": "Cosmic Microwave Background"}, {"color": "#666666", "from": "Cosmology", "to": "Dark Energy"}, {"color": "#666666", "from": "Cosmology", "to": "Universe Expansion"}, {"color": "#666666", "from": "Science Communication", "to": "StarTalk"}, {"color": "#666666", "from": "Science Communication", "to": "Cosmos TV Series"}, {"color": "#666666", "from": "Science Communication", "to": "Hayden Planetarium"}, {"color": "#666666", "from": "Science Communication", "to": "Scientific Literacy"}, {"color": "#666666", "from": "Planetary Science", "to": "Pluto Demotion"}, {"color": "#666666", "from": "Planetary Science", "to": "Late Heavy Bombardment"}, {"color": "#666666", "from": "Planetary Science", "to": "Exoplanets"}, {"color": "#666666", "from": "Planetary Science", "to": "Orbital Mechanics"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": true,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+                    network.on("selectNode", neighbourhoodHighlight);
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>
